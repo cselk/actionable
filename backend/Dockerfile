@@ -17,5 +17,6 @@ COPY app ./app
 # Default port (overridable via the PORT env var / compose).
 EXPOSE 8000
 
-# Start the API. PORT is read by config.py; uvicorn binds host/port here.
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Start the API. HOST/PORT come from the environment (.env / compose),
+# falling back to the same defaults as config.py.
+CMD ["sh", "-c", "uvicorn app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-8000}"]

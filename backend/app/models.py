@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 
 class ActionStatus(str, Enum):
-    """Lifecycle state of an action."""
+    """Lifecycle state shared by projects and actions."""
 
     DRAFT = "draft"
     ACTIVE = "active"
