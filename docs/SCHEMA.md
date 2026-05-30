@@ -21,10 +21,13 @@ followed by a free-form markdown **body**.
 | Field        | Type            | Required | Description                          |
 | ------------ | --------------- | -------- | ------------------------------------ |
 | `id`         | string          | yes      | Unique id; matches the file stem.    |
-| `title`      | string          | yes      | Note title.                          |
+| `title`      | string          | yes      | Note title (non-empty).              |
 | `tags`       | list of strings | no       | Free-form tags (default `[]`).       |
 | `created_at` | datetime (ISO)  | yes      | Creation timestamp, UTC.             |
+| `updated_at` | datetime (ISO)  | no       | Last-update timestamp, UTC (null if never updated). |
 
+The `id` is the slug of the title (e.g. "Raspberry Pi Setup" →
+`raspberry-pi-setup`); writing a note with the same title overwrites it.
 Everything after the closing `---` is the markdown `body`.
 
 ### Example — `data/knowledge/note-raspberry-pi-setup.md`
@@ -58,11 +61,13 @@ its actions.
 
 | Field         | Type                       | Required | Description                          |
 | ------------- | -------------------------- | -------- | ------------------------------------ |
-| `id`          | string                     | yes      | Unique project id; file stem.        |
-| `title`       | string                     | yes      | Short project name.                  |
+| `id`          | string                     | yes      | Unique project id; file stem (slug of the name). |
+| `title`       | string                     | yes      | Short project name (non-empty).      |
 | `description` | string                     | no       | Longer context (default `""`).       |
+| `goal`        | string                     | no       | Desired outcome (default `""`).      |
 | `status`      | enum: `draft`/`active`/`done` | no    | Lifecycle state (default `active`).  |
 | `created_at`  | datetime (ISO)             | yes      | Creation timestamp, UTC.             |
+| `updated_at`  | datetime (ISO)             | no       | Last-update timestamp, UTC (null if never updated). |
 | `actions`     | list of Action             | no       | Nested actions (default `[]`).       |
 
 ### Action fields
@@ -76,25 +81,31 @@ its actions.
 | `timeframe`      | string                        | yes      | Human time estimate/window (e.g. "today"). |
 | `status`         | enum: `draft`/`active`/`done` | no       | Lifecycle state (default `draft`).         |
 | `created_at`     | datetime (ISO)                | yes      | Creation timestamp, UTC.                   |
+| `updated_at`     | datetime (ISO)                | no       | Last-update timestamp, UTC (null if never updated). |
+
+Action ids follow the pattern `<project_id>-aNN` (e.g. `launch-v0-a01`).
 
 ### Example — `data/projects/proj-launch-actionable.json`
 
 ```json
 {
-  "id": "proj-launch-actionable",
+  "id": "launch-actionable-v0",
   "title": "Launch Actionable v0",
   "description": "Get the local-first dashboard running end to end.",
+  "goal": "A working dashboard usable from Claude by Friday.",
   "status": "active",
   "created_at": "2026-05-30T09:00:00Z",
+  "updated_at": "2026-05-30T09:05:00Z",
   "actions": [
     {
-      "id": "act-health-endpoint",
-      "project_id": "proj-launch-actionable",
+      "id": "launch-actionable-v0-a01",
+      "project_id": "launch-actionable-v0",
       "action": "Verify the /health endpoint responds",
       "done_statement": "GET /health returns {\"status\": \"ok\"} with HTTP 200",
       "timeframe": "today",
       "status": "active",
-      "created_at": "2026-05-30T09:05:00Z"
+      "created_at": "2026-05-30T09:05:00Z",
+      "updated_at": null
     }
   ]
 }

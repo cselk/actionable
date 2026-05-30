@@ -5,9 +5,10 @@ markdown notes and your projects/actions as JSON — all on your own machine.
 A FastAPI backend serves this data and (in later phases) exposes it to
 Claude through an MCP server.
 
-> **Status: Phase 0 — Setup.** This repo is currently a clean, runnable
-> skeleton: a FastAPI backend with a `/health` endpoint, the data schema,
-> and Docker tooling. AI, MCP, voice, and the frontend UI are not built yet.
+> **Status: Phase 1 — MCP Core.** The storage layer is implemented (local
+> markdown + JSON) and exposed to Claude via the `actionable-mcp` MCP server
+> (stdio). The FastAPI `/health` endpoint still runs. AI/semantic search,
+> voice, the frontend UI, and `link_idea` are not built yet.
 
 ## Prerequisites
 
@@ -46,6 +47,41 @@ uvicorn app.main:app --reload --port 8000
 The API reads settings from environment variables (or a root `.env`); see
 `.env.example` for the full list.
 
+## MCP server (use it from Claude Desktop)
+
+The `actionable-mcp` server exposes the local data to Claude over **stdio**.
+It shares the same storage layer and reads the same `./data` directory as
+the backend.
+
+Install dependencies (as in "Run locally" above), then add this to your
+`claude_desktop_config.json` (use absolute paths):
+
+```json
+{
+  "mcpServers": {
+    "actionable": {
+      "command": "/abs/path/to/actionable/backend/.venv/bin/python",
+      "args": ["-m", "app.mcp"],
+      "cwd": "/abs/path/to/actionable/backend",
+      "env": { "DATA_DIR": "/abs/path/to/actionable/data" }
+    }
+  }
+}
+```
+
+Restart Claude Desktop and the `actionable` tools will appear. Available
+tools: `search_knowledge`, `get_knowledge`, `write_knowledge`,
+`list_projects`, `get_project`, `create_project`, `create_action`,
+`update_action` (plus a `link_idea` stub reserved for Phase 2).
+
+## Tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest -q
+```
+
 ## Project layout
 
 ```
@@ -55,9 +91,12 @@ The API reads settings from environment variables (or a root `.env`); see
 │   │   ├── main.py     FastAPI instance + /health
 │   │   ├── config.py   Env-driven settings
 │   │   ├── models.py   Pydantic models: Project, Action, KnowledgeNote
-│   │   └── storage/    Read/write stubs (Phase 1)
+│   │   ├── storage/    Local md/json read/write + keyword search
+│   │   └── mcp/        actionable-mcp server (python -m app.mcp)
+│   ├── tests/          Pytest unit tests
 │   ├── Dockerfile
-│   └── requirements.txt
+│   ├── requirements.txt
+│   └── requirements-dev.txt
 ├── data/
 │   ├── knowledge/      Markdown knowledge notes (you create these)
 │   └── projects/       JSON project/action files (you create these)
@@ -75,9 +114,9 @@ The on-disk data format is documented in [`docs/SCHEMA.md`](docs/SCHEMA.md).
 
 | Phase | Focus                                                                 |
 | ----- | --------------------------------------------------------------------- |
-| **0** | **Setup (this repo): structure, FastAPI skeleton, schema, Docker.**   |
-| 1     | Storage layer: real read/write for knowledge notes and project JSON.  |
-| 2     | MCP server exposing the data + Claude integration.                    |
+| 0     | Setup: structure, FastAPI skeleton, schema, Docker. ✅                 |
+| **1** | **MCP Core: storage layer + actionable-mcp server (CRUD tools). ✅**   |
+| 2     | `link_idea`, semantic/embedding search, smarter retrieval.            |
 | 3     | AI features: capture, organize, and surface actions intelligently.    |
 | 4     | Voice pipeline: speech-to-text capture and spoken responses.          |
 | 5     | Frontend dashboard UI.                                                 |

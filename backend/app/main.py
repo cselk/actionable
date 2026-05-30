@@ -21,5 +21,6 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-# TODO: Phase 1 — mount knowledge/project read & write routes here.
-# TODO: Phase 2+ — mount the MCP server so Claude can access this data.
+# The storage layer (app.storage) is exposed to Claude via the standalone
+# actionable-mcp server — run with `python -m app.mcp` (stdio). See README.
+# TODO: Phase 3+ — add HTTP routes here if/when the frontend needs them.
