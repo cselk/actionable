@@ -1,0 +1,19 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: actionable-backend
+    env_file:
+      # Optional: copy .env.example to .env to override defaults.
+      - path: .env
+        required: false
+    environment:
+      # Inside the container, data lives at /data (see the volume mount).
+      DATA_DIR: /data
+      PORT: ${PORT:-8000}
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+    volumes:
+      # Persist knowledge notes and project files on the host.
+      - ./data:/data
+    restart: unless-stopped
